@@ -19,7 +19,7 @@ ASSETS = [
     {"id": "ust10", "name": "US 10-Year Treasury yield",    "symbol": "^TNX",     "scale": 0.1, "unit": "%"},
 ]
 MA_DAYS = 200
-YEARS = 5                    # history kept in the file
+YEARS = 25                   # history kept in the file (monthly MA200 needs ~17 years)
 BAND_PCT = 20.0              # highlight threshold, +/- percent from MA200
 OUT = "assets_data.json"
 
@@ -33,9 +33,7 @@ def build(asset):
         raise RuntimeError(f"{asset['symbol']}: only {len(close)} bars")
     ma = close.rolling(MA_DAYS).mean()
     dist = (close / ma - 1) * 100
-    cutoff = close.index[-1] - pd.DateOffset(years=YEARS)
-    keep = (close.index >= cutoff) & ma.notna()
-    c, m, d = close[keep], ma[keep], dist[keep]
+    c, m, d = close, ma, dist
     last = {"date": c.index[-1].strftime("%Y-%m-%d"), "close": round(float(c.iloc[-1]), 3),
             "ma200": round(float(m.iloc[-1]), 3), "dist_pct": round(float(d.iloc[-1]), 2)}
     beyond = d.abs() > BAND_PCT
@@ -45,9 +43,7 @@ def build(asset):
         "days_beyond_band_5y": int(beyond.sum()),
         "series": {
             "dates": [t.strftime("%Y-%m-%d") for t in c.index],
-            "close": [round(float(v), 3) for v in c.values],
-            "ma200": [round(float(v), 3) for v in m.values],
-            "dist_pct": [round(float(v), 2) for v in d.values],
+            "close": [round(float(v), 3) for v in c.values],   # MA200 is computed in the page, for daily/weekly/monthly
         },
     }
 
