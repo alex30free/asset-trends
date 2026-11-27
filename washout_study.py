@@ -47,14 +47,27 @@ def stats(vals):
             "positive_pct": round(100 * float((v > 0).mean()), 1)}
 
 
+def clean(s):
+    """Plain daily dates (no timezone, no time of day) so the two series align."""
+    idx = pd.DatetimeIndex(s.index)
+    if idx.tz is not None:
+        idx = idx.tz_localize(None)
+    s = s.copy()
+    s.index = idx.normalize()
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
 def episode_starts(mask):
     return mask & ~mask.shift(1, fill_value=False)
 
 
 def main():
-    spx = yf.Ticker("^GSPC").history(start=START, auto_adjust=False)["Close"].dropna()
-    vix = yf.Ticker("^VIX").history(start=START)["Close"].dropna()
-    df = pd.concat({"spx": spx, "vix": vix}, axis=1).dropna()
+    spx = clean(yf.Ticker("^GSPC").history(start=START, auto_adjust=False)["Close"].dropna())
+    vix = clean(yf.Ticker("^VIX").history(start=START)["Close"].dropna())
+    print(f"Downloaded: S&P 500 {len(spx)} rows, VIX {len(vix)} rows")
+    df = pd.concat({"spx": spx, "vix": vix}, axis=1, sort=True).dropna()
+    if df.empty:
+        raise SystemExit("No overlapping S&P 500 and VIX data. Check the yfinance download above.")
     c, v = df["spx"], df["vix"]
 
     ma = c.rolling(200).mean()
@@ -95,7 +108,7 @@ def main():
         mask = score.between(lo, hi).fillna(False)
         buckets[name] = summarise(mask, all_days=(name == "0"))
 
-    fri = pd.Series(c.index.dayofweek == 4, index=c.index)
+    fri = pd.Series(c.index.day_of_week == 4, index=c.index)
     club_mask = fri & valid & (v >= 30) & (rsi_s < 30)
 
     last = c.index[-1]
