@@ -1,0 +1,32 @@
+name: MA200 retest study
+
+on:
+  schedule:
+    - cron: '0 20 1 * *'        # first day of each month, 20:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install yfinance pandas numpy
+
+      - name: Run study
+        run: python ma200_backtest.py
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backtest_results.json
+          git diff --cached --quiet || git commit -m "Update MA200 retest study"
+          git push
