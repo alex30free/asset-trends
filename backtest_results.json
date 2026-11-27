@@ -1,0 +1,41 @@
+{
+  "updated": "2026-11-27 21:09 UTC",
+  "params": {
+    "ma_days": 200,
+    "below_bars": 20,
+    "lookahead_days": 20,
+    "band_pct": 1.0,
+    "slope_days": 20,
+    "start": "2005-01-01"
+  },
+  "tickers_used": 270,
+  "tickers_failed": [
+    "MAHA-A.ST",
+    "HUM.ST",
+    "NIL-B.ST",
+    "FING-B.ST",
+    "FPIP.ST",
+    "VIVA.ST",
+    "ANOT.ST",
+    "TRAD.ST",
+    "CS.ST",
+    "CINT.ST"
+  ],
+  "groups": {
+    "rising": {
+      "events": 774,
+      "retest_rate_pct": 30.6,
+      "median_days_to_retest": 9.0
+    },
+    "falling": {
+      "events": 2808,
+      "retest_rate_pct": 32.1,
+      "median_days_to_retest": 9.0
+    },
+    "all": {
+      "events": 3582,
+      "retest_rate_pct": 31.8,
+      "median_days_to_retest": 9.0
+    }
+  }
+}
