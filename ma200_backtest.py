@@ -2,10 +2,11 @@
 """MA200 retest study on Stockholm stocks.
 
 Event: close crosses above the 200-day MA after at least 20 bars below it.
-Question: within the next 20 trading days, does the close first move at least 3% above MA200 and then
-come back within 1% of it?
-Events are split by the MA200 slope over the previous 20 days (rising or falling).
-Writes backtest_results.json.
+Outcome: the close first moves at least 3% above MA200, then returns within 1% of it
+within the next 20 trading days.
+Compares events by MA200 slope (rising/falling) and against a baseline of all days
+above or below the MA200. Uncertainty is estimated by bootstrapping over calendar months,
+because crossings cluster in the same months. Writes backtest_results.json.
 """
 import datetime
 import json
@@ -19,55 +20,90 @@ TICKERS = ['LUMI.ST', 'BOL.ST', 'NOKIA-SEK.ST', 'CANTA.ST', 'ORRON.ST', 'OVZON.S
 MA = 200            # moving average length (days)
 BELOW_BARS = 20     # bars below MA required before a cross counts
 LOOKAHEAD = 20      # trading days to look for a retest
-BAND = 0.01         # "retest" = close within 1% of MA200 ...
-UP_MOVE = 0.03       # ... after first moving at least 3% above it
+BAND = 0.01         # retest = back within 1% of MA200 ...
+UP_MOVE = 0.03      # ... after first moving at least 3% above it
 SLOPE_DAYS = 20     # MA200 slope measured over this many days
+BASE_STEP = 5       # baseline sampled every 5th day (keeps the run time down)
+BOOT = 2000         # bootstrap draws
 START = "2005-01-01"
 OUT = "backtest_results.json"
 
 
-def events_for(c):
+def run_retest(c, ma, i):
+    """Return the day (1..LOOKAHEAD) of the retest after bar i, or None."""
+    moved_up = False
+    for k in range(1, LOOKAHEAD + 1):
+        dist = c.iloc[i + k] / ma.iloc[i + k] - 1
+        if dist >= UP_MOVE:
+            moved_up = True
+        elif moved_up and abs(dist) <= BAND:
+            return k
+    return None
+
+
+def study_stock(c):
     ma = c.rolling(MA).mean()
     above = c > ma
     slope = ma - ma.shift(SLOPE_DAYS)
-    out = []
+    events, base = [], []
     n = len(c)
-    for i in range(MA + BELOW_BARS, n - LOOKAHEAD):
-        if not (above.iloc[i] and not above.iloc[i - 1]):
-            continue                                   # not a cross up
-        if above.iloc[i - BELOW_BARS:i].any():
-            continue                                   # was not below for the 20 bars before
+    for i in range(MA + SLOPE_DAYS, n - LOOKAHEAD):
         if pd.isna(slope.iloc[i]):
             continue
-        days, moved_up = None, False
-        for k in range(1, LOOKAHEAD + 1):
-            dist = c.iloc[i + k] / ma.iloc[i + k] - 1
-            if dist >= UP_MOVE:
-                moved_up = True                        # the move away from the MA must be real first
-            elif moved_up and abs(dist) <= BAND:
-                days = k                               # then back within 1% of MA200
-                break
-        out.append({"slope": "rising" if slope.iloc[i] > 0 else "falling",
-                    "retest": days is not None, "days": days})
-    return out
+        month = c.index[i].strftime("%Y-%m")
+        is_cross = (above.iloc[i] and not above.iloc[i - 1]
+                    and not above.iloc[i - BELOW_BARS:i].any())
+        if is_cross:
+            k = run_retest(c, ma, i)
+            events.append({"slope": "rising" if slope.iloc[i] > 0 else "falling",
+                           "month": month, "retest": k is not None, "days": k})
+        elif i % BASE_STEP == 0:
+            k = run_retest(c, ma, i)
+            base.append({"group": "above" if above.iloc[i] else "below",
+                         "month": month, "retest": k is not None, "days": k})
+    return events, base
 
 
-def summarize(evts):
-    res = {}
-    for g in ("rising", "falling", "all"):
-        sub = [e for e in evts if g == "all" or e["slope"] == g]
-        hits = [e for e in sub if e["retest"]]
-        days = [e["days"] for e in hits]
-        res[g] = {
-            "events": len(sub),
-            "retest_rate_pct": round(100 * len(hits) / len(sub), 1) if sub else None,
-            "median_days_to_retest": float(np.median(days)) if days else None,
-        }
-    return res
+def rate_stats(lst):
+    if not lst:
+        return {"events": 0, "retest_rate_pct": None, "median_days_to_retest": None}
+    hits = [e for e in lst if e["retest"]]
+    days = [e["days"] for e in hits]
+    return {
+        "events": len(lst),
+        "retest_rate_pct": round(100 * len(hits) / len(lst), 1),
+        "median_days_to_retest": float(np.median(days)) if days else None,
+    }
+
+
+def boot_diff(a, b, seed=1):
+    """Difference in retest rate (a minus b, in percentage points) with a 95% interval,
+    bootstrapping over calendar months."""
+    if not a or not b:
+        return None
+    da = pd.DataFrame(a).assign(retest=lambda d: d["retest"].astype(int))
+    db = pd.DataFrame(b).assign(retest=lambda d: d["retest"].astype(int))
+    ga = da.groupby("month")["retest"].agg(["sum", "count"])
+    gb = db.groupby("month")["retest"].agg(["sum", "count"])
+    months = sorted(set(ga.index) | set(gb.index))
+    ga = ga.reindex(months, fill_value=0)
+    gb = gb.reindex(months, fill_value=0)
+    sa, na = ga["sum"].values, ga["count"].values
+    sb, nb = gb["sum"].values, gb["count"].values
+    point = sa.sum() / na.sum() - sb.sum() / nb.sum()
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(BOOT):
+        idx = rng.integers(0, len(months), len(months))
+        ra = sa[idx].sum() / max(na[idx].sum(), 1)
+        rb = sb[idx].sum() / max(nb[idx].sum(), 1)
+        diffs.append(ra - rb)
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return {"diff_pp": round(100 * point, 2), "ci95_pp": [round(100 * lo, 2), round(100 * hi, 2)]}
 
 
 def main():
-    all_events, used, failed = [], [], []
+    all_events, all_base, used, failed = [], [], [], []
     for t in TICKERS:
         try:
             h = yf.Ticker(t).history(start=START, auto_adjust=True)
@@ -75,25 +111,39 @@ def main():
             if len(c) < MA + BELOW_BARS + LOOKAHEAD + SLOPE_DAYS:
                 failed.append(t)
                 continue
-            evts = events_for(c)
-            all_events += evts
+            ev, base = study_stock(c)
+            all_events += ev
+            all_base += base
             used.append(t)
-            print(f"OK   {t}: {len(evts)} events")
+            print(f"OK   {t}: {len(ev)} events, {len(base)} baseline days")
         except Exception as e:
             failed.append(t)
             print(f"FAIL {t}: {e}")
 
+    rising = [e for e in all_events if e["slope"] == "rising"]
+    falling = [e for e in all_events if e["slope"] == "falling"]
+    above = [b for b in all_base if b["group"] == "above"]
+    below = [b for b in all_base if b["group"] == "below"]
+
     result = {
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "params": {"ma_days": MA, "below_bars": BELOW_BARS, "lookahead_days": LOOKAHEAD,
-                   "band_pct": BAND * 100, "slope_days": SLOPE_DAYS, "start": START},
+                   "band_pct": BAND * 100, "up_move_pct": UP_MOVE * 100,
+                   "slope_days": SLOPE_DAYS, "start": START},
         "tickers_used": len(used),
         "tickers_failed": failed,
-        "groups": summarize(all_events),
+        "groups": {"rising": rate_stats(rising), "falling": rate_stats(falling),
+                   "all": rate_stats(all_events)},
+        "baseline": {"above_ma": rate_stats(above), "below_ma": rate_stats(below)},
+        "comparisons": {
+            "rising_minus_falling": boot_diff(rising, falling),
+            "all_events_minus_above_ma_days": boot_diff(all_events, above),
+            "all_events_minus_below_ma_days": boot_diff(all_events, below),
+        },
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
-    print(json.dumps(result["groups"], indent=2))
+    print(json.dumps({k: result[k] for k in ("groups", "baseline", "comparisons")}, indent=2))
     print(f"Saved {OUT}")
 
 

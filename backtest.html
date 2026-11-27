@@ -48,6 +48,8 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-
   <div class="err" id="err">⚠ Could not load backtest_results.json. Run the MA200 retest study workflow first.</div>
 
   <div class="cards" id="cards"></div>
+  <div class="cards" id="base"></div>
+  <div class="note" id="cmp" style="margin-bottom:28px"></div>
 
   <div class="note">
     <p><strong>How to read this.</strong> The retest rate is the share of crossings that were followed by a retest in the next 20 trading days. A rate of 40% means that 4 out of 10 crossings returned to the MA200 within a month. Median days shows how long the return took, for those that did it.</p>
@@ -74,6 +76,16 @@ async function load() {
       </div>`;
     document.getElementById('cards').innerHTML =
       card('rise', 'MA200 rising', g.rising) + card('fall', 'MA200 falling', g.falling) + card('', 'All crossings', g.all);
+    const bl = d.baseline, cm = d.comparisons;
+    document.getElementById('base').innerHTML =
+      card('', 'Baseline · all days above MA200', bl.above_ma) + card('', 'Baseline · all days below MA200', bl.below_ma);
+    const line = (label, c) => c == null ? '' :
+      `<p><strong>${label}:</strong> ${c.diff_pp >= 0 ? '+' : ''}${c.diff_pp.toFixed(1)} percentage points (95% range ${c.ci95_pp[0].toFixed(1)} to ${c.ci95_pp[1].toFixed(1)}).
+       ${c.ci95_pp[0] <= 0 && c.ci95_pp[1] >= 0 ? 'The range includes zero, so the difference may be chance.' : 'The range excludes zero.'}</p>`;
+    document.getElementById('cmp').innerHTML =
+      line('Rising vs falling MA200', cm.rising_minus_falling) +
+      line('Crossings vs all days above MA200', cm.all_events_minus_above_ma_days) +
+      line('Crossings vs all days below MA200', cm.all_events_minus_below_ma_days);
   } catch (e) {
     document.getElementById('err').style.display = 'block';
     console.error(e);
