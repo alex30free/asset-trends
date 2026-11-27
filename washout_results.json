@@ -1,0 +1,77 @@
+{
+  "updated": "2026-11-27 21:47 UTC",
+  "params": {
+    "rsi_days": 14,
+    "rsi_below": 30,
+    "below_ma_pct": -10,
+    "vix_min": 30,
+    "z5_max": -2.5,
+    "signal_rules_needed": 4,
+    "horizons_trading_days": [
+      5,
+      21,
+      63
+    ],
+    "start": "1990-01-01"
+  },
+  "signal_episodes": 0,
+  "signal_dates": [],
+  "club_fridays": 0,
+  "club_episodes": 0,
+  "summary": {
+    "signal_5d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "club_5d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "baseline_5d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "signal_21d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "club_21d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "baseline_21d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "signal_63d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "club_63d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    },
+    "baseline_63d": {
+      "n": 0,
+      "median_pct": null,
+      "mean_pct": null,
+      "positive_pct": null
+    }
+  }
+}
