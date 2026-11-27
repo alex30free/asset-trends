@@ -1,10 +1,11 @@
 {
-  "updated": "2026-11-27 21:09 UTC",
+  "updated": "2026-11-27 21:21 UTC",
   "params": {
     "ma_days": 200,
     "below_bars": 20,
     "lookahead_days": 20,
     "band_pct": 1.0,
+    "up_move_pct": 3.0,
     "slope_days": 20,
     "start": "2005-01-01"
   },
@@ -36,6 +37,41 @@
       "events": 3582,
       "retest_rate_pct": 31.8,
       "median_days_to_retest": 9.0
+    }
+  },
+  "baseline": {
+    "above_ma": {
+      "events": 106573,
+      "retest_rate_pct": 17.6,
+      "median_days_to_retest": 10.0
+    },
+    "below_ma": {
+      "events": 86493,
+      "retest_rate_pct": 6.4,
+      "median_days_to_retest": 13.0
+    }
+  },
+  "comparisons": {
+    "rising_minus_falling": {
+      "diff_pp": -1.5,
+      "ci95_pp": [
+        -4.9,
+        2.04
+      ]
+    },
+    "all_events_minus_above_ma_days": {
+      "diff_pp": 14.25,
+      "ci95_pp": [
+        12.42,
+        15.97
+      ]
+    },
+    "all_events_minus_below_ma_days": {
+      "diff_pp": 25.38,
+      "ci95_pp": [
+        23.92,
+        26.84
+      ]
     }
   }
 }
