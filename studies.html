@@ -63,14 +63,23 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-
 </div>
 <script>
 const f = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
-const card = (title, s, extraRows = '') => `
+const p = v => v == null ? '—' : v.toFixed(0) + '%';
+const card = (title, s) => `
   <div class="card">
     <h3>${title}</h3>
-    <div class="big">${s.median_pct == null ? '—' : f(s.median_pct)}<small> median</small></div>
-    <div class="row"><span>Mean</span><b>${f(s.mean_pct)}</b></div>
-    <div class="row"><span>Positive</span><b>${s.positive_pct == null ? '—' : s.positive_pct.toFixed(0) + '%'}</b></div>
+    <div class="big">${f(s.median_pct)}<small> median</small></div>
+    <div class="row"><span>Positive</span><b>${p(s.positive_pct)}</b></div>
     <div class="row"><span>Cases</span><b>${s.n}</b></div>
-    ${extraRows}
+  </div>`;
+const bcard = (title, b) => `
+  <div class="card">
+    <h3>${title}</h3>
+    <div class="big">${f(b.median_21d_pct)}<small> median 21d</small></div>
+    <div class="row"><span>Hit rate 21d</span><b>${p(b.hit_21d_pct)}</b></div>
+    <div class="row"><span>Median 63d</span><b>${f(b.median_63d_pct)}</b></div>
+    <div class="row"><span>Hit rate 63d</span><b>${p(b.hit_63d_pct)}</b></div>
+    <div class="row"><span>Further drawdown, median</span><b>${f(b.median_drawdown_63d_pct)}</b></div>
+    <div class="row"><span>Episodes / days</span><b>${b.episodes} / ${b.days}</b></div>
   </div>`;
 
 async function get(name) {
@@ -92,13 +101,18 @@ async function load() {
       card('Reclaim · 6 months', rs.reclaim_6m) + card('All days · 6 months', rs.all_days_6m) +
       card('Reclaim · 12 months', rs.reclaim_12m) + card('All days · 12 months', rs.all_days_12m);
 
-    const ws = w.summary;
+    const L = w.latest;
+    const score = L.score == null ? '—' : L.score;
     document.getElementById('washout-lead').textContent =
-      `${w.signal_episodes} signal episodes (all four defined rules at once). ${w.club_fridays} "3030 club" Fridays in ${w.club_episodes} episodes.`;
+      `Washout score = how many of the six conditions are met on a day (0 to 6). Episodes are runs of consecutive days in the same bucket; the first day of each run is used. Latest day ${L.date}: score ${score}.`;
+    const b = w.buckets;
     document.getElementById('washout-cards').innerHTML =
-      card('Washout signal · 21 days', ws.signal_21d) + card('Washout signal · 63 days', ws.signal_63d) +
-      card('3030 club · 21 days', ws.club_21d) + card('3030 club · 63 days', ws.club_63d) +
-      card('All days · 21 days', ws.baseline_21d) + card('All days · 63 days', ws.baseline_63d);
+      bcard('Score 0 · most days', b['0']) +
+      bcard('Score 1–2', b['1-2']) +
+      bcard('Score 3', b['3']) +
+      bcard('Score 4+', b['4+']) +
+      bcard('3030 club · Fridays', w.club_3030) +
+      bcard('All days (baseline)', w.baseline);
   } catch (e) {
     document.getElementById('err').style.display = 'block';
     console.error(e);
