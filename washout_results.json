@@ -1,77 +1,93 @@
 {
-  "updated": "2026-11-27 21:47 UTC",
+  "updated": "2026-11-27 22:01 UTC",
   "params": {
-    "rsi_days": 14,
-    "rsi_below": 30,
-    "below_ma_pct": -10,
-    "vix_min": 30,
-    "z5_max": -2.5,
-    "signal_rules_needed": 4,
+    "start": "2001-11-01",
     "horizons_trading_days": [
-      5,
       21,
       63
     ],
-    "start": "1990-01-01"
+    "sigma_formula": "pct_change / (prior_vix / sqrt(252))",
+    "cumulative_sigma": "sum of 5 daily sigmas (assumed)",
+    "realised_vol": "20-day std of log returns, annualised (assumed)"
   },
-  "signal_episodes": 0,
-  "signal_dates": [],
-  "club_fridays": 0,
-  "club_episodes": 0,
-  "summary": {
-    "signal_5d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "club_5d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "baseline_5d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "signal_21d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "club_21d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "baseline_21d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "signal_63d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "club_63d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
-    },
-    "baseline_63d": {
-      "n": 0,
-      "median_pct": null,
-      "mean_pct": null,
-      "positive_pct": null
+  "latest": {
+    "date": "2026-11-27",
+    "score": 0,
+    "conditions": {
+      "c1_rsi_le_30": false,
+      "c2_below_ma200_10pct": false,
+      "c3_vix_ge_30": false,
+      "c4_sigma5_le_-2_5": false,
+      "c5_vix_cluster": false,
+      "c6_fear_exceeds_move": false
     }
+  },
+  "buckets": {
+    "0": {
+      "days": 5161,
+      "episodes": 205,
+      "median_21d_pct": 1.26,
+      "hit_21d_pct": 65.8,
+      "n_21d": 5145,
+      "median_63d_pct": 3.29,
+      "hit_63d_pct": 71.2,
+      "n_63d": 5103,
+      "median_drawdown_63d_pct": -2.87
+    },
+    "1-2": {
+      "days": 806,
+      "episodes": 243,
+      "median_21d_pct": 1.97,
+      "hit_21d_pct": 64.7,
+      "n_21d": 241,
+      "median_63d_pct": 4.44,
+      "hit_63d_pct": 73.4,
+      "n_63d": 241,
+      "median_drawdown_63d_pct": -4.0
+    },
+    "3": {
+      "days": 95,
+      "episodes": 52,
+      "median_21d_pct": 1.16,
+      "hit_21d_pct": 60.8,
+      "n_21d": 51,
+      "median_63d_pct": 6.48,
+      "hit_63d_pct": 68.6,
+      "n_63d": 51,
+      "median_drawdown_63d_pct": -4.5
+    },
+    "4+": {
+      "days": 47,
+      "episodes": 30,
+      "median_21d_pct": 2.96,
+      "hit_21d_pct": 66.7,
+      "n_21d": 30,
+      "median_63d_pct": 5.54,
+      "hit_63d_pct": 73.3,
+      "n_63d": 30,
+      "median_drawdown_63d_pct": -4.42
+    }
+  },
+  "club_3030": {
+    "days": 9,
+    "episodes": 9,
+    "median_21d_pct": 8.66,
+    "hit_21d_pct": 75.0,
+    "n_21d": 8,
+    "median_63d_pct": 11.85,
+    "hit_63d_pct": 87.5,
+    "n_63d": 8,
+    "median_drawdown_63d_pct": -2.26
+  },
+  "baseline": {
+    "days": 6109,
+    "episodes": 1,
+    "median_21d_pct": 1.36,
+    "hit_21d_pct": 65.8,
+    "n_21d": 6088,
+    "median_63d_pct": 3.5,
+    "hit_63d_pct": 71.3,
+    "n_63d": 6046,
+    "median_drawdown_63d_pct": -3.02
   }
 }
