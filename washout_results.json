@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12 10:52 UTC",
+  "updated": "2026-12-19 00:03 UTC",
   "params": {
     "start": "2001-11-01",
     "horizons_trading_days": [
@@ -11,7 +11,7 @@
     "realised_vol": "20-day std of log returns, annualised (assumed)"
   },
   "latest": {
-    "date": "2026-12-11",
+    "date": "2026-12-18",
     "score": 0,
     "conditions": {
       "c1_rsi_le_30": false,
@@ -24,22 +24,22 @@
   },
   "buckets": {
     "0": {
-      "days": 5170,
-      "episodes": 206,
+      "days": 5172,
+      "episodes": 207,
       "median_21d_pct": 1.26,
-      "hit_21d_pct": 65.7,
-      "n_21d": 5153,
-      "median_63d_pct": 3.28,
-      "hit_63d_pct": 71.1,
-      "n_63d": 5113,
-      "median_drawdown_63d_pct": -2.87
+      "hit_21d_pct": 65.6,
+      "n_21d": 5157,
+      "median_63d_pct": 3.27,
+      "hit_63d_pct": 71.0,
+      "n_63d": 5118,
+      "median_drawdown_63d_pct": -2.88
     },
     "1-2": {
-      "days": 807,
-      "episodes": 244,
-      "median_21d_pct": 1.9,
-      "hit_21d_pct": 64.5,
-      "n_21d": 242,
+      "days": 810,
+      "episodes": 245,
+      "median_21d_pct": 1.84,
+      "hit_21d_pct": 64.2,
+      "n_21d": 243,
       "median_63d_pct": 4.44,
       "hit_63d_pct": 73.4,
       "n_63d": 241,
@@ -80,14 +80,14 @@
     "median_drawdown_63d_pct": -2.26
   },
   "baseline": {
-    "days": 6119,
+    "days": 6124,
     "episodes": 1,
     "median_21d_pct": 1.34,
     "hit_21d_pct": 65.6,
-    "n_21d": 6098,
+    "n_21d": 6103,
     "median_63d_pct": 3.49,
-    "hit_63d_pct": 71.2,
-    "n_63d": 6056,
+    "hit_63d_pct": 71.1,
+    "n_63d": 6061,
     "median_drawdown_63d_pct": -3.04
   }
 }

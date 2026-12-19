@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12 10:52 UTC",
+  "updated": "2026-12-19 00:03 UTC",
   "params": {
     "ma_days": 200,
     "lookback_days": 60,
@@ -312,27 +312,27 @@
       "positive_pct": 84.2
     },
     "all_days_6m": {
-      "n": 6351,
+      "n": 6356,
       "median_pct": 5.78,
       "mean_pct": 4.34,
       "positive_pct": 72.8
     },
     "all_days_12m": {
-      "n": 6225,
+      "n": 6230,
       "median_pct": 11.76,
       "mean_pct": 9.07,
       "positive_pct": 79.2
     },
     "above_all_days_6m": {
-      "n": 3926,
-      "median_pct": 5.93,
-      "mean_pct": 5.07,
-      "positive_pct": 77.5
+      "n": 3931,
+      "median_pct": 5.92,
+      "mean_pct": 5.05,
+      "positive_pct": 77.4
     },
     "above_all_days_12m": {
-      "n": 3813,
-      "median_pct": 11.32,
-      "mean_pct": 9.85,
+      "n": 3818,
+      "median_pct": 11.31,
+      "mean_pct": 9.84,
       "positive_pct": 85.2
     }
   }
